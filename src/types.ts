@@ -3,12 +3,15 @@ export interface Order {
   weight: number;
   pickup: string;
   delivery: string;
+  pickup_window?: [number, number];
   delivery_window: [number, number];
+  requires?: string[];
 }
 
 export interface Vehicle {
   id: string;
   capacity: number;
+  capabilities?: string[];
 }
 
 export interface Activity {
@@ -37,7 +40,18 @@ export type Rule =
   | "UNSERVED_ORDER"
   | "CAPACITY_EXCEEDED"
   | "LATE_DELIVERY"
-  | "EARLY_DELIVERY";
+  | "EARLY_DELIVERY"
+  | "DUPLICATE_ORDER_ID"
+  | "DUPLICATE_VEHICLE_ID"
+  | "VEHICLE_USED_TWICE"
+  | "ORDER_IN_TWO_ROUTES"
+  | "REPEATED_PICKUP"
+  | "REPEATED_DELIVERY"
+  | "NODE_MISMATCH"
+  | "TIME_NOT_MONOTONIC"
+  | "EARLY_PICKUP"
+  | "LATE_PICKUP"
+  | "INCOMPATIBLE_VEHICLE";
 
 export interface Violation {
   rule: Rule;

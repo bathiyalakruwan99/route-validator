@@ -9,6 +9,7 @@ export function checkRoute(
   const violations: Violation[] = [];
   const pickedUp = new Set<string>();
   const delivered = new Set<string>();
+  const capabilities = new Set(vehicle?.capabilities);
   let load = 0;
 
   if (vehicle === undefined) {
@@ -27,6 +28,15 @@ export function checkRoute(
       order: activity.order,
       activityIndex,
     };
+    const previous = route.activities[activityIndex - 1];
+    if (previous !== undefined && activity.minute < previous.minute) {
+      violations.push({
+        ...location,
+        rule: "TIME_NOT_MONOTONIC",
+        evidence: `minute ${activity.minute} at activity index ${activityIndex} < minute ${previous.minute} at activity index ${activityIndex - 1}`,
+      });
+    }
+
     const order = orders.get(activity.order);
     if (order === undefined) {
       violations.push({
@@ -34,33 +44,70 @@ export function checkRoute(
         rule: "UNKNOWN_ORDER",
         evidence: `order ${activity.order} is not listed in orders`,
       });
-    } else if (activity.type === "pickup") {
-      pickedUp.add(order.id);
-      served.add(order.id);
-      load += order.weight;
     } else {
-      delivered.add(order.id);
-      load -= order.weight;
-      if (!pickedUp.has(order.id)) {
+      const isPickup = activity.type === "pickup";
+      const expectedNode = order[activity.type];
+      if (activity.node !== expectedNode) {
+        violations.push({
+          ...location,
+          rule: "NODE_MISMATCH",
+          evidence: `${activity.type} at activity index ${activityIndex} has node ${JSON.stringify(activity.node)}, expected ${JSON.stringify(expectedNode)}`,
+        });
+      }
+
+      if (vehicle !== undefined && !pickedUp.has(order.id) && !delivered.has(order.id)) {
+        const missing = [...new Set(order.requires)].filter((required) => !capabilities.has(required));
+        if (missing.length > 0) {
+          violations.push({
+            ...location,
+            rule: "INCOMPATIBLE_VEHICLE",
+            evidence: `missing capabilities ${missing.map((capability) => JSON.stringify(capability)).join(", ")} at activity index ${activityIndex}`,
+          });
+        }
+      }
+
+      const performed = isPickup ? pickedUp : delivered;
+      if (performed.has(order.id)) {
+        violations.push({
+          ...location,
+          rule: isPickup ? "REPEATED_PICKUP" : "REPEATED_DELIVERY",
+          evidence: `order ${order.id} has a repeated ${activity.type} at activity index ${activityIndex}`,
+        });
+      }
+      performed.add(order.id);
+
+      // Load follows every performed activity, including repeated pickups and deliveries.
+      if (isPickup) {
+        served.add(order.id);
+        load += order.weight;
+      } else {
+        load -= order.weight;
+      }
+      if (!isPickup && !pickedUp.has(order.id)) {
         violations.push({
           ...location,
           rule: "DELIVERY_BEFORE_PICKUP",
           evidence: `order ${order.id} has no earlier pickup in this route`,
         });
       }
-      const [from, to] = order.delivery_window;
-      if (activity.minute < from) {
-        violations.push({
-          ...location,
-          rule: "EARLY_DELIVERY",
-          evidence: `minute ${activity.minute} < window start ${from}`,
-        });
-      } else if (activity.minute > to) {
-        violations.push({
-          ...location,
-          rule: "LATE_DELIVERY",
-          evidence: `minute ${activity.minute} > window end ${to}`,
-        });
+
+      const window = isPickup ? order.pickup_window : order.delivery_window;
+      if (window !== undefined) {
+        const [from, to] = window;
+        const minute = isPickup ? `minute ${activity.minute} at activity index ${activityIndex}` : `minute ${activity.minute}`;
+        if (activity.minute < from) {
+          violations.push({
+            ...location,
+            rule: isPickup ? "EARLY_PICKUP" : "EARLY_DELIVERY",
+            evidence: `${minute} < window start ${from}`,
+          });
+        } else if (activity.minute > to) {
+          violations.push({
+            ...location,
+            rule: isPickup ? "LATE_PICKUP" : "LATE_DELIVERY",
+            evidence: `${minute} > window end ${to}`,
+          });
+        }
       }
     }
 

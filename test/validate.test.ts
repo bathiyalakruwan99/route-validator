@@ -41,6 +41,10 @@ for (const [minute, expectedRules] of [
 ] as const) {
   test(`delivery at minute ${minute} against the inclusive window [0, 60]`, () => {
     const plan = loadRoutePlan(validSample);
+    // Only O1, so moving its delivery cannot put time out of order against O2's activities.
+    plan.orders = plan.orders.filter(({ id }) => id === "O1");
+    plan.routes[0].activities = plan.routes[0].activities.slice(0, 2);
+    plan.routes[0].activities[0].minute = Math.min(0, minute);
     plan.routes[0].activities[1].minute = minute;
     assert.deepEqual(validateRoutePlan(plan).map(({ rule }) => rule), expectedRules);
   });
@@ -68,6 +72,9 @@ test("a delivery before its pickup is reported", () => {
   const plan = loadRoutePlan(validSample);
   const activities = plan.routes[0].activities;
   [activities[0], activities[1]] = [activities[1], activities[0]];
+  // Keep time moving forward so only the precedence rule is under test.
+  activities[0].minute = 0;
+  activities[1].minute = 5;
   assert.deepEqual(validateRoutePlan(plan).map(({ rule, activityIndex }) => [rule, activityIndex]),
     [["DELIVERY_BEFORE_PICKUP", 0]]);
 });
@@ -77,9 +84,11 @@ test("pickup and delivery must occur in the same route", () => {
   plan.vehicles[0].capacity = 7;
   const route = plan.routes[0];
   const [delivery] = route.activities.splice(1, 1);
-  plan.routes.push({ vehicle: route.vehicle, activities: [delivery] });
+  // A second vehicle, so the only problem is the order split across two routes.
+  plan.vehicles.push({ id: "V2", capacity: 7 });
+  plan.routes.push({ vehicle: "V2", activities: [delivery] });
   assert.deepEqual(validateRoutePlan(plan).map(({ rule, activityIndex }) => [rule, activityIndex]),
-    [["DELIVERY_BEFORE_PICKUP", 0], ["MISSING_DELIVERY", undefined]]);
+    [["MISSING_DELIVERY", undefined], ["DELIVERY_BEFORE_PICKUP", 0], ["ORDER_IN_TWO_ROUTES", 0]]);
 });
 
 test("an order is unserved even if it has a delivery but no pickup", () => {

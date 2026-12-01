@@ -1,0 +1,20 @@
+{
+  "orders": [
+    {"id":"O1","weight":2,"pickup":"A","delivery":"B","delivery_window":[0,60],"requires":["cold"]},
+    {"id":"O2","weight":1,"pickup":"A","delivery":"C","delivery_window":[0,60]}
+  ],
+  "vehicles": [
+    {"id":"V1","capacity":5,"capabilities":[]},
+    {"id":"V2","capacity":5,"capabilities":["cold"]}
+  ],
+  "routes": [
+    {"vehicle":"V1","activities":[
+      {"order":"O1","type":"pickup","node":"A","minute":0},
+      {"order":"O1","type":"delivery","node":"B","minute":10}
+    ]},
+    {"vehicle":"V2","activities":[
+      {"order":"O2","type":"pickup","node":"A","minute":0},
+      {"order":"O2","type":"delivery","node":"C","minute":20}
+    ]}
+  ]
+}

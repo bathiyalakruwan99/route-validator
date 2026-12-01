@@ -29,6 +29,10 @@ function readString(value: unknown, path: string): string {
   return value;
 }
 
+function readStringArray(value: unknown, path: string): string[] {
+  return readArray(value, path).map((item, index) => readString(item, `${path}[${index}]`));
+}
+
 function readNumber(value: unknown, path: string, minimum = -Infinity): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     throw new InputError(path, "expected a finite number");
@@ -54,21 +58,32 @@ function readWindow(value: unknown, path: string): [number, number] {
 
 function readOrder(value: unknown, path: string): Order {
   const order = readObject(value, path);
-  return {
+  const result: Order = {
     id: readString(order.id, `${path}.id`),
     weight: readNumber(order.weight, `${path}.weight`, 0),
     pickup: readString(order.pickup, `${path}.pickup`),
     delivery: readString(order.delivery, `${path}.delivery`),
     delivery_window: readWindow(order.delivery_window, `${path}.delivery_window`),
   };
+  if (order.pickup_window !== undefined) {
+    result.pickup_window = readWindow(order.pickup_window, `${path}.pickup_window`);
+  }
+  if (order.requires !== undefined) {
+    result.requires = readStringArray(order.requires, `${path}.requires`);
+  }
+  return result;
 }
 
 function readVehicle(value: unknown, path: string): Vehicle {
   const vehicle = readObject(value, path);
-  return {
+  const result: Vehicle = {
     id: readString(vehicle.id, `${path}.id`),
     capacity: readNumber(vehicle.capacity, `${path}.capacity`, 0),
   };
+  if (vehicle.capabilities !== undefined) {
+    result.capabilities = readStringArray(vehicle.capabilities, `${path}.capabilities`);
+  }
+  return result;
 }
 
 function readActivity(value: unknown, path: string): Activity {
