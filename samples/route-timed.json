@@ -1,0 +1,24 @@
+{
+  "orders": [
+    { "id": "O1", "weight": 4, "pickup": "A", "delivery": "B", "delivery_window": [0, 60] },
+    { "id": "O2", "weight": 3, "pickup": "A", "delivery": "C", "delivery_window": [0, 60] }
+  ],
+  "vehicles": [{ "id": "V1", "capacity": 5 }],
+  "routes": [{
+    "vehicle": "V1",
+    "activities": [
+      { "order": "O1", "type": "pickup", "node": "A", "minute": 0 },
+      { "order": "O1", "type": "delivery", "node": "B", "minute": 10 },
+      { "order": "O2", "type": "pickup", "node": "A", "minute": 20 },
+      { "order": "O2", "type": "delivery", "node": "C", "minute": 30 }
+    ]
+  }],
+  "distances": {
+    "unit": "km",
+    "speed_kmh": 30,
+    "matrix": {
+      "A": { "B": 5, "C": 8 },
+      "B": { "C": 4 }
+    }
+  }
+}

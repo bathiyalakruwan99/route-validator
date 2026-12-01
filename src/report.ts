@@ -1,16 +1,17 @@
-import type { Violation } from "./types";
+import type { RouteDistance, Violation } from "./types";
 
-export function createReport(violations: Violation[]) {
+export function createReport(violations: Violation[], routes?: RouteDistance[]) {
   return {
     valid: violations.length === 0,
     violationCount: violations.length,
     violations,
-    notChecked: ["distance", "travel time"],
+    notChecked: routes === undefined ? ["distance", "travel time"] : [],
+    ...(routes === undefined ? {} : { routes }),
   };
 }
 
-export function formatReport(violations: Violation[], format: "text" | "json"): string {
-  const report = createReport(violations);
+export function formatReport(violations: Violation[], format: "text" | "json", routes?: RouteDistance[]): string {
+  const report = createReport(violations, routes);
   if (format === "json") {
     return JSON.stringify(report, null, 2);
   }
@@ -23,10 +24,14 @@ export function formatReport(violations: Violation[], format: "text" | "json"): 
     return [rule, ...fields, "-", evidence.replace(/[\r\n]/g, " ")].join(" ");
   });
 
+  for (const [routeIndex, { vehicle, totalDistanceKm }] of (report.routes ?? []).entries()) {
+    lines.push(`Route ${routeIndex} vehicle=${JSON.stringify(vehicle)} totalDistanceKm=${totalDistanceKm}`);
+  }
   const noun = report.violationCount === 1 ? "violation" : "violations";
+  const notChecked = report.notChecked.length > 0 ? ` Not checked: ${report.notChecked.join(", ")}.` : "";
   lines.push(
     `${report.valid ? "Valid" : "Invalid"}: ${report.violationCount} ${noun}. ` +
-    `Activity indexes are 0-based. Not checked: ${report.notChecked.join(", ")}.`,
+    `Activity indexes are 0-based.${notChecked}`,
   );
   return lines.join("\n");
 }

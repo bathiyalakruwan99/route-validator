@@ -1,7 +1,7 @@
 import { parseArgs } from "node:util";
 import { InputError, loadRoutePlan } from "./load";
 import { formatReport } from "./report";
-import { validateRoutePlan } from "./validate";
+import { analyzeRoutePlan } from "./validate";
 
 function main(args: string[]): number {
   let path: string;
@@ -24,8 +24,8 @@ function main(args: string[]): number {
   }
 
   try {
-    const violations = validateRoutePlan(loadRoutePlan(path));
-    console.log(formatReport(violations, format));
+    const { violations, routes } = analyzeRoutePlan(loadRoutePlan(path));
+    console.log(formatReport(violations, format, routes));
     return violations.length === 0 ? 0 : 1;
   } catch (error) {
     if (error instanceof InputError) {

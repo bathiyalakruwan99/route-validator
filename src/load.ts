@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import type { Activity, Order, Route, RoutePlan, Vehicle } from "./types";
+import type { Activity, Distances, Order, Route, RoutePlan, Vehicle } from "./types";
 
 export class InputError extends Error {
   constructor(path: string, detail: string) {
@@ -109,6 +109,26 @@ function readRoute(value: unknown, path: string): Route {
   };
 }
 
+function readDistances(value: unknown): Distances {
+  const distances = readObject(value, "distances");
+  if (distances.unit !== "km") {
+    throw new InputError("distances.unit", "expected km");
+  }
+  const speed = readNumber(distances.speed_kmh, "distances.speed_kmh");
+  if (speed <= 0) {
+    throw new InputError("distances.speed_kmh", "expected a number > 0");
+  }
+
+  const matrix = Object.fromEntries(Object.entries(readObject(distances.matrix, "distances.matrix"))
+    .map(([from, row]) => {
+      const path = `distances.matrix[${JSON.stringify(from)}]`;
+      const entries = Object.entries(readObject(row, path)).map(([to, distance]) =>
+        [to, readNumber(distance, `${path}[${JSON.stringify(to)}]`, 0)] as const);
+      return [from, Object.fromEntries(entries)] as const;
+    }));
+  return { unit: distances.unit, speed_kmh: speed, matrix };
+}
+
 export function parseRoutePlan(text: string): RoutePlan {
   let value: unknown;
   try {
@@ -120,7 +140,7 @@ export function parseRoutePlan(text: string): RoutePlan {
     throw error;
   }
   const plan = readObject(value, "$");
-  return {
+  const result: RoutePlan = {
     orders: readArray(plan.orders, "orders").map((order, index) =>
       readOrder(order, `orders[${index}]`)),
     vehicles: readArray(plan.vehicles, "vehicles").map((vehicle, index) =>
@@ -128,6 +148,10 @@ export function parseRoutePlan(text: string): RoutePlan {
     routes: readArray(plan.routes, "routes").map((route, index) =>
       readRoute(route, `routes[${index}]`)),
   };
+  if (plan.distances !== undefined) {
+    result.distances = readDistances(plan.distances);
+  }
+  return result;
 }
 
 export function loadRoutePlan(path: string): RoutePlan {

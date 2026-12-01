@@ -1,4 +1,4 @@
-import type { Order, Route, Vehicle, Violation } from "./types";
+import type { Distances, Order, Route, RouteDistance, Vehicle, Violation } from "./types";
 
 export function checkRoute(
   route: Route,
@@ -132,4 +132,46 @@ export function checkRoute(
     }
   }
   return violations;
+}
+
+function matrixDistance(matrix: Distances["matrix"], from: string, to: string): number | undefined {
+  const row = Object.hasOwn(matrix, from) ? matrix[from] : undefined;
+  return row !== undefined && Object.hasOwn(row, to) ? row[to] : undefined;
+}
+
+export function checkRouteTravel(route: Route, distances: Distances, violations: Violation[]): RouteDistance {
+  let totalDistanceKm = 0;
+  for (let activityIndex = 1; activityIndex < route.activities.length; activityIndex++) {
+    const previous = route.activities[activityIndex - 1];
+    const activity = route.activities[activityIndex];
+    const from = previous.node;
+    const to = activity.node;
+    const distance = from === to ? 0 :
+      matrixDistance(distances.matrix, from, to) ?? matrixDistance(distances.matrix, to, from);
+    const leg = `${from}→${to}`;
+    const indexes = `between activity index ${activityIndex - 1} and ${activityIndex}`;
+    const location = {
+      severity: "error" as const,
+      vehicle: route.vehicle,
+      order: activity.order,
+      activityIndex,
+    };
+
+    if (distance === undefined) {
+      violations.push({ ...location, rule: "MISSING_DISTANCE", evidence: `missing distance for ${leg} ${indexes}` });
+      continue;
+    }
+
+    totalDistanceKm += distance;
+    const requiredMinutes = distance / distances.speed_kmh * 60;
+    const allowedMinutes = activity.minute - previous.minute;
+    if (allowedMinutes < requiredMinutes - 1e-9) {
+      violations.push({
+        ...location,
+        rule: "TRAVEL_TIME_INFEASIBLE",
+        evidence: `${leg} needs ${requiredMinutes.toFixed(1)} min, plan allows ${allowedMinutes} min ${indexes}`,
+      });
+    }
+  }
+  return { vehicle: route.vehicle, totalDistanceKm };
 }

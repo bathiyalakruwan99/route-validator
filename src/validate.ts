@@ -1,8 +1,14 @@
-import { checkRoute } from "./rules";
-import type { RoutePlan, Violation } from "./types";
+import { checkRoute, checkRouteTravel } from "./rules";
+import type { RouteDistance, RoutePlan, Violation } from "./types";
 
 export function validateRoutePlan(plan: RoutePlan): Violation[] {
+  return analyzeRoutePlan(plan).violations;
+}
+
+export function analyzeRoutePlan(plan: RoutePlan): { violations: Violation[]; routes?: RouteDistance[] } {
   const violations: Violation[] = [];
+  const { distances } = plan;
+  const routeDistances: RouteDistance[] = [];
   const orders = indexDefinitions(plan.orders, "orders", violations);
   const vehicles = indexDefinitions(plan.vehicles, "vehicles", violations);
   const served = new Set<string>();
@@ -44,6 +50,9 @@ export function validateRoutePlan(plan: RoutePlan): Violation[] {
     for (const violation of checkRoute(route, vehicles.get(route.vehicle), orders, served)) {
       violations.push(violation);
     }
+    if (distances !== undefined) {
+      routeDistances.push(checkRouteTravel(route, distances, violations));
+    }
   }
 
   for (const order of orders.values()) {
@@ -57,11 +66,12 @@ export function validateRoutePlan(plan: RoutePlan): Violation[] {
     }
   }
 
-  return violations.sort((left, right) =>
+  violations.sort((left, right) =>
     compareText(left.vehicle ?? "", right.vehicle ?? "") ||
     (left.activityIndex ?? Number.MAX_SAFE_INTEGER) -
       (right.activityIndex ?? Number.MAX_SAFE_INTEGER) ||
     compareText(left.rule, right.rule));
+  return distances === undefined ? { violations } : { violations, routes: routeDistances };
 }
 
 function indexDefinitions<T extends { id: string }>(

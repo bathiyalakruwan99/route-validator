@@ -26,10 +26,24 @@ export interface Route {
   activities: Activity[];
 }
 
+export interface Distances {
+  unit: "km";
+  speed_kmh: number;
+  /** Distances in kilometres, keyed by origin and destination. Reverse entries are fallbacks. */
+  matrix: Partial<Record<string, Partial<Record<string, number>>>>;
+}
+
+export interface RouteDistance {
+  vehicle: string;
+  totalDistanceKm: number;
+}
+
 export interface RoutePlan {
   orders: Order[];
   vehicles: Vehicle[];
   routes: Route[];
+  /** Optional distance matrix and speed for checking travel between consecutive activities. */
+  distances?: Distances;
 }
 
 export type Rule =
@@ -51,7 +65,9 @@ export type Rule =
   | "TIME_NOT_MONOTONIC"
   | "EARLY_PICKUP"
   | "LATE_PICKUP"
-  | "INCOMPATIBLE_VEHICLE";
+  | "INCOMPATIBLE_VEHICLE"
+  | "MISSING_DISTANCE"
+  | "TRAVEL_TIME_INFEASIBLE";
 
 export interface Violation {
   rule: Rule;
