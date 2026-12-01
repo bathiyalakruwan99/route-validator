@@ -1,0 +1,5 @@
+{"orders":[{"id":"O1","weight":4,"pickup":"A","delivery":"B","delivery_window":[0,60]},
+  {"id":"O2","weight":3,"pickup":"A","delivery":"C","delivery_window":[0,60]}],"vehicles":[{"id":"V1","capacity":5}],
+  "routes":[{"vehicle":"V1","activities":[{"order":"O1","type":"pickup",
+  "node":"A","minute":0},{"order":"O2","type":"pickup","node":"A","minute":1},{"order":"O1","type":"delivery",
+  "node":"B","minute":70}]}]}
