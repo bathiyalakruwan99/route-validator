@@ -119,13 +119,17 @@ function readDistances(value: unknown): Distances {
     throw new InputError("distances.speed_kmh", "expected a number > 0");
   }
 
-  const matrix = Object.fromEntries(Object.entries(readObject(distances.matrix, "distances.matrix"))
-    .map(([from, row]) => {
-      const path = `distances.matrix[${JSON.stringify(from)}]`;
-      const entries = Object.entries(readObject(row, path)).map(([to, distance]) =>
-        [to, readNumber(distance, `${path}[${JSON.stringify(to)}]`, 0)] as const);
-      return [from, Object.fromEntries(entries)] as const;
-    }));
+  // matrix is { from: { to: km } }. Read it row by row so each error names the exact cell path.
+  const rows: [string, Record<string, number>][] = [];
+  for (const [from, row] of Object.entries(readObject(distances.matrix, "distances.matrix"))) {
+    const rowPath = `distances.matrix[${JSON.stringify(from)}]`;
+    const cells: [string, number][] = [];
+    for (const [to, distance] of Object.entries(readObject(row, rowPath))) {
+      cells.push([to, readNumber(distance, `${rowPath}[${JSON.stringify(to)}]`, 0)]);
+    }
+    rows.push([from, Object.fromEntries(cells)]);
+  }
+  const matrix = Object.fromEntries(rows);
   return { unit: distances.unit, speed_kmh: speed, matrix };
 }
 

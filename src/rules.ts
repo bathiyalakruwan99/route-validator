@@ -66,15 +66,16 @@ export function checkRoute(
         }
       }
 
-      const performed = isPickup ? pickedUp : delivered;
-      if (performed.has(order.id)) {
+      // Pickups and deliveries share this check; pick the set for this activity type.
+      const ordersWithThisActivity = isPickup ? pickedUp : delivered;
+      if (ordersWithThisActivity.has(order.id)) {
         violations.push({
           ...location,
           rule: isPickup ? "REPEATED_PICKUP" : "REPEATED_DELIVERY",
           evidence: `order ${order.id} has a repeated ${activity.type} at activity index ${activityIndex}`,
         });
       }
-      performed.add(order.id);
+      ordersWithThisActivity.add(order.id);
 
       // Load follows every performed activity, including repeated pickups and deliveries.
       if (isPickup) {
@@ -94,18 +95,18 @@ export function checkRoute(
       const window = isPickup ? order.pickup_window : order.delivery_window;
       if (window !== undefined) {
         const [from, to] = window;
-        const minute = isPickup ? `minute ${activity.minute} at activity index ${activityIndex}` : `minute ${activity.minute}`;
+        const minuteEvidence = isPickup ? `minute ${activity.minute} at activity index ${activityIndex}` : `minute ${activity.minute}`;
         if (activity.minute < from) {
           violations.push({
             ...location,
             rule: isPickup ? "EARLY_PICKUP" : "EARLY_DELIVERY",
-            evidence: `${minute} < window start ${from}`,
+            evidence: `${minuteEvidence} < window start ${from}`,
           });
         } else if (activity.minute > to) {
           violations.push({
             ...location,
             rule: isPickup ? "LATE_PICKUP" : "LATE_DELIVERY",
-            evidence: `${minute} > window end ${to}`,
+            evidence: `${minuteEvidence} > window end ${to}`,
           });
         }
       }
@@ -134,6 +135,10 @@ export function checkRoute(
   return violations;
 }
 
+// Floating-point slack: 1.1 km at 40 km/h computes to 1.6500000000000001 min, not 1.65,
+// so a plan that allows exactly the required time must not be flagged.
+const MINUTE_TOLERANCE = 1e-9;
+
 function matrixDistance(matrix: Distances["matrix"], from: string, to: string): number | undefined {
   const row = Object.hasOwn(matrix, from) ? matrix[from] : undefined;
   return row !== undefined && Object.hasOwn(row, to) ? row[to] : undefined;
@@ -146,8 +151,14 @@ export function checkRouteTravel(route: Route, distances: Distances, violations:
     const activity = route.activities[activityIndex];
     const from = previous.node;
     const to = activity.node;
-    const distance = from === to ? 0 :
-      matrixDistance(distances.matrix, from, to) ?? matrixDistance(distances.matrix, to, from);
+    let distance: number | undefined;
+    if (from === to) {
+      distance = 0;
+    } else {
+      // Use A→B if given, otherwise B→A. `??` (not `||`) so an explicit 0 km is kept.
+      const forwardDistance = matrixDistance(distances.matrix, from, to);
+      distance = forwardDistance ?? matrixDistance(distances.matrix, to, from);
+    }
     const leg = `${from}→${to}`;
     const indexes = `between activity index ${activityIndex - 1} and ${activityIndex}`;
     const location = {
@@ -165,7 +176,7 @@ export function checkRouteTravel(route: Route, distances: Distances, violations:
     totalDistanceKm += distance;
     const requiredMinutes = distance / distances.speed_kmh * 60;
     const allowedMinutes = activity.minute - previous.minute;
-    if (allowedMinutes < requiredMinutes - 1e-9) {
+    if (allowedMinutes < requiredMinutes - MINUTE_TOLERANCE) {
       violations.push({
         ...location,
         rule: "TRAVEL_TIME_INFEASIBLE",
