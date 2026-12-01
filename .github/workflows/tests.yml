@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Valid sample exits 0
+        run: npm run validate -- samples/route-valid.json
+      - name: Invalid sample exits 1
+        run: |
+          set +e
+          npm run validate -- samples/route-invalid.json
+          test $? -eq 1

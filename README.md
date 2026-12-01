@@ -87,6 +87,8 @@ npm test
 
 The suite builds with `tsc` and runs the compiled tests with Node's built-in test runner. The last run (2026-12-01) passed 63 of 63 tests.
 
+CI: `.github/workflows/tests.yml` runs `npm ci`, the tests and both sample exit codes on Node 24 (not run yet — no remote).
+
 ## Limitations
 
 - No optimisation and no alternative suggestions: the tool only says whether a plan is valid.
