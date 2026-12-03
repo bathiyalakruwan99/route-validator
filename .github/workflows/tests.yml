@@ -27,3 +27,10 @@ jobs:
           set +e
           npm run validate -- samples/route-invalid.json
           test $? -eq 1
+      - name: Valid lifecycle sample exits 0
+        run: npm run lifecycle -- samples/trips-valid.json
+      - name: Invalid lifecycle sample exits 1
+        run: |
+          set +e
+          npm run lifecycle -- samples/trips-invalid.json
+          test $? -eq 1
