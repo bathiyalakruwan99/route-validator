@@ -1,0 +1,22 @@
+[
+  {"id":"DEMO-ORD-3001","locationId":"WAREHOUSE-ALPHA","weightKg":1200,"volumeM3":5,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3002","locationId":"WAREHOUSE-ALPHA","weightKg":800,"volumeM3":3,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3003","locationId":"SITE-GAMMA","weightKg":1500,"volumeM3":6,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3004","locationId":"CUSTOMER-SITE-BETA","weightKg":2000,"volumeM3":8,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3005","locationId":"SITE-THETA","weightKg":900,"volumeM3":4,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3006","locationId":"SITE-ZETA","weightKg":1100,"volumeM3":4,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3007","locationId":"SITE-DELTA","weightKg":2500,"volumeM3":9,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3008","locationId":"SITE-DELTA","weightKg":700,"volumeM3":3,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3009","locationId":"SITE-EPSILON","weightKg":600,"volumeM3":4,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3010","locationId":"SITE-EPSILON","weightKg":500,"volumeM3":3,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3011","locationId":"SITE-GAMMA","weightKg":1800,"volumeM3":7,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3012","locationId":"SITE-ZETA","weightKg":1300,"volumeM3":5,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3013","locationId":"SITE-THETA","weightKg":300,"volumeM3":2,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3014","locationId":"COLD-STORE-ETA","weightKg":2200,"volumeM3":8,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3015","locationId":"COLD-STORE-ETA","weightKg":3000,"volumeM3":10,"requiredVehicleType":"REEFER","pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3016","locationId":"SITE-DELTA","weightKg":1500,"volumeM3":6,"requiredVehicleType":"REEFER","pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3017","locationId":"WAREHOUSE-ALPHA","weightKg":12000,"volumeM3":30,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3018","locationId":"WAREHOUSE-ALPHA","weightKg":400,"volumeM3":2,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3019","locationId":"SITE-ZETA","weightKg":900,"volumeM3":3,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]},
+  {"id":"DEMO-ORD-3020","locationId":"CUSTOMER-SITE-BETA","weightKg":1000,"volumeM3":4,"pickupLocationId":"CENTRAL-HUB","pickupWindow":[5,25],"deliveryWindow":[30,90]}
+]

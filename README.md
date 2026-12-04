@@ -1,6 +1,6 @@
 # route-validator
 
-Two command-line checks for logistics test data: one validates a JSON route plan (pickup/delivery consistency, capacity, time windows, vehicle compatibility, travel time), the other validates a trip's event log against a lifecycle state machine (illegal transitions, duplicate and out-of-order events, premature completion, vehicle conflicts). Both report every violation they find.
+Three command-line checks for logistics test data. `validate` checks a standalone route plan, `lifecycle` checks a trip's event log, and `plan` checks optimizer output against its source orders, fleet and locations.
 
 ## Why
 
@@ -126,13 +126,27 @@ How events are processed, and why:
 
 Two stops may share a location; that is allowed (repeated locations are normal in multi-drop trips).
 
+## Plan validation
+
+`plan` reads `orders.json`, `vehicles.json`, `locations.json` and `optimizer-output.json` from one directory. It checks pickup and delivery order, running weight and volume, vehicle compatibility and location access, time windows, driver shift duration, depot-to-depot distance and order reconciliation. The input schema, tolerances and 24 rule IDs are defined in [Plan rules](docs/plan-rules.md).
+
+```sh
+npm run build
+npm run plan -- samples/plan/clean
+npm run plan -- samples/plan/flawed
+npm run -s plan -- samples/plan/flawed --format json
+npm run plan -- samples/plan/flawed --format html --out plan-report.html
+```
+
+The fictional clean sample exits 0 with 19 orders assigned, one unassigned and zero errors. The flawed sample exits 1 and exercises every rule. Both produce text, JSON or self-contained HTML reports. HTML goes to stdout when `--out` is omitted. Invalid arguments, malformed input or a report write failure exit 2.
+
 ## Tests
 
 ```
 npm test
 ```
 
-The suite builds with `tsc` and runs the compiled tests with Node's built-in test runner. The last run (2026-12-03) passed 79 of 79 tests: 63 route-plan, 10 lifecycle, 6 HTML report.
+The suite builds with `tsc` and runs the compiled tests with Node's built-in test runner. The suite has 141 tests across standalone route plans (63), lifecycle (10), standalone HTML reporting (6) and optimizer plans (62).
 
 CI: `.github/workflows/tests.yml` runs `npm ci`, the tests and the sample exit codes (route plan and lifecycle) on Node 24. The first CI run (2026-12-01) passed with 63 tests; the lifecycle and HTML additions have not run in CI yet.
 

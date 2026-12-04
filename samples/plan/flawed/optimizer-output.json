@@ -1,0 +1,94 @@
+{
+  "runId": "DEMO-RUN-FLAWED",
+  "totals": {"assigned":19,"unassigned":1},
+  "routes": [
+    {
+      "vehicleId": "TRUCK-001",
+      "startMinute": 0,
+      "endMinute": 130,
+      "reportedDistanceKm": 0,
+      "stops": [
+        {"orderId":"DEMO-ORD-3010","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":6},
+        {"orderId":"DEMO-ORD-3003","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":7},
+        {"orderId":"DEMO-ORD-3011","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":8},
+        {"orderId":"DEMO-ORD-3004","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":9},
+        {"orderId":"DEMO-ORD-3005","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":10},
+        {"orderId":"DEMO-ORD-3001","locationId":"REMOTE-DEMO","type":"delivery","arrivalMinute":100},
+        {"orderId":"DEMO-ORD-3001","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":5},
+        {"orderId":"DEMO-ORD-3010","locationId":"SITE-EPSILON","type":"delivery","arrivalMinute":33},
+        {"orderId":"DEMO-ORD-3003","locationId":"SITE-GAMMA","type":"delivery","arrivalMinute":36},
+        {"orderId":"DEMO-ORD-3011","locationId":"SITE-GAMMA","type":"delivery","arrivalMinute":39},
+        {"orderId":"DEMO-ORD-3004","locationId":"CUSTOMER-SITE-BETA","type":"delivery","arrivalMinute":42},
+        {"orderId":"DEMO-ORD-3005","locationId":"SITE-GAMMA","type":"delivery","arrivalMinute":45}
+      ]
+    },
+    {
+      "vehicleId": "TRUCK-002",
+      "startMinute": 0,
+      "endMinute": 120,
+      "reportedDistanceKm": 19.82,
+      "stops": [
+        {"orderId":"DEMO-ORD-3006","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":5},
+        {"orderId":"DEMO-ORD-3012","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":6},
+        {"orderId":"DEMO-ORD-3007","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":7},
+        {"orderId":"DEMO-ORD-3008","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":8},
+        {"orderId":"DEMO-ORD-3011","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":9},
+        {"orderId":"DEMO-ORD-3016","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":10},
+        {"orderId":"DEMO-ORD-3006","locationId":"SITE-ZETA","type":"delivery","arrivalMinute":30},
+        {"orderId":"DEMO-ORD-3012","locationId":"SITE-ZETA","type":"delivery","arrivalMinute":33},
+        {"orderId":"DEMO-ORD-3007","locationId":"SITE-DELTA","type":"delivery","arrivalMinute":36},
+        {"orderId":"DEMO-ORD-3008","locationId":"SITE-DELTA","type":"delivery","arrivalMinute":39},
+        {"orderId":"DEMO-ORD-3011","locationId":"SITE-GAMMA","type":"delivery","arrivalMinute":42},
+        {"orderId":"DEMO-ORD-3016","locationId":"UNKNOWN-DEMO","type":"delivery","arrivalMinute":45}
+      ]
+    },
+    {
+      "vehicleId": "VAN-001",
+      "startMinute": 0,
+      "endMinute": 120,
+      "reportedDistanceKm": 22.18,
+      "stops": [
+        {"orderId":"DEMO-ORD-3009","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":5},
+        {"orderId":"DEMO-ORD-3013","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":6},
+        {"orderId":"DEMO-ORD-3018","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":7},
+        {"orderId":"DEMO-ORD-3002","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":8},
+        {"orderId":"DEMO-ORD-3009","locationId":"SITE-EPSILON","type":"delivery","arrivalMinute":30},
+        {"orderId":"DEMO-ORD-3013","locationId":"SITE-THETA","type":"delivery","arrivalMinute":33},
+        {"orderId":"DEMO-ORD-3018","locationId":"WAREHOUSE-ALPHA","type":"delivery","arrivalMinute":36}
+      ]
+    },
+    {
+      "vehicleId": "REEFER-001",
+      "startMinute": 0,
+      "endMinute": 120,
+      "reportedDistanceKm": 18.81,
+      "stops": [
+        {"orderId":"DEMO-ORD-3015","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":5},
+        {"orderId":"DEMO-ORD-3014","type":"pickup","locationId":"CENTRAL-HUB","arrivalMinute":6},
+        {"orderId":"DEMO-ORD-3015","locationId":"COLD-STORE-ETA","type":"delivery","arrivalMinute":30},
+        {"orderId":"DEMO-ORD-3014","locationId":"COLD-STORE-ETA","type":"delivery","arrivalMinute":33}
+      ]
+    },
+    {
+      "vehicleId": "UNKNOWN-VAN",
+      "startMinute": 0,
+      "endMinute": 0,
+      "reportedDistanceKm": 0,
+      "stops": []
+    },
+    {
+      "vehicleId": "TRUCK-001",
+      "startMinute": 0,
+      "endMinute": 0,
+      "reportedDistanceKm": 0,
+      "stops": []
+    }
+  ],
+  "unassigned": [
+    {"orderId":"DEMO-ORD-3017","reasonCode":"CAPACITY"},
+    {"orderId":"DEMO-ORD-3020"},
+    {"orderId":"DEMO-ORD-3999","reasonCode":"OTHER"},
+    {"orderId":"DEMO-ORD-3001","reasonCode":"CAPACITY"},
+    {"orderId":"DEMO-ORD-3017","reasonCode":"CAPACITY"}
+  ]
+}

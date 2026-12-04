@@ -1,0 +1,6 @@
+[
+  {"id":"TRUCK-001","type":"TRUCK","capacityKg":10000,"capacityM3":40,"depotId":"CENTRAL-HUB","maxStops":5,"maxDurationMinutes":120,"maxDistanceKm":28},
+  {"id":"TRUCK-002","type":"TRUCK","capacityKg":10000,"capacityM3":40,"depotId":"CENTRAL-HUB","maxStops":4,"maxDurationMinutes":120,"maxDistanceKm":18},
+  {"id":"VAN-001","type":"VAN","capacityKg":1500,"capacityM3":10,"depotId":"CENTRAL-HUB","maxStops":3,"maxDurationMinutes":120,"maxDistanceKm":23},
+  {"id":"REEFER-001","type":"REEFER","capacityKg":8000,"capacityM3":30,"depotId":"CENTRAL-HUB","maxStops":3,"maxDurationMinutes":120,"maxDistanceKm":20}
+]
