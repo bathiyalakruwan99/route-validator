@@ -1,0 +1,12 @@
+[
+  {"id":"CENTRAL-HUB","name":"Central Distribution Hub","lat":0,"lng":-140},
+  {"id":"WAREHOUSE-ALPHA","name":"Warehouse Alpha","lat":0.01,"lng":-139.988},
+  {"id":"CUSTOMER-SITE-BETA","name":"Customer Site Beta","lat":0.02,"lng":-139.976},
+  {"id":"SITE-GAMMA","name":"Site Gamma","lat":0,"lng":-139.964},
+  {"id":"SITE-DELTA","name":"Site Delta","lat":0.01,"lng":-139.952},
+  {"id":"SITE-EPSILON","name":"Site Epsilon (narrow street, vans only)","lat":0.02,"lng":-139.94,"allowedVehicleTypes":["VAN"]},
+  {"id":"SITE-ZETA","name":"Site Zeta","lat":0,"lng":-139.928},
+  {"id":"COLD-STORE-ETA","name":"Cold Store Eta","lat":0.01,"lng":-139.916},
+  {"id":"SITE-THETA","name":"Site Theta","lat":0.02,"lng":-139.904},
+  {"id":"REMOTE-DEMO","name":"Remote demo site","lat":0.15,"lng":-140.2}
+]

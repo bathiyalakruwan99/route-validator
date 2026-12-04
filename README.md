@@ -1,6 +1,6 @@
 # route-validator
 
-A command-line validator that checks a JSON route plan for pickup/delivery consistency and reports every violation it finds.
+Three command-line checks for logistics test data. `validate` checks a standalone route plan, `lifecycle` checks a trip's event log, and `plan` checks optimizer output against its source orders, fleet and locations.
 
 ## Why
 
@@ -18,7 +18,8 @@ npm run validate -- samples/route-valid.json
 
 Exit codes: `0` the plan is valid, `1` the plan has violations, `2` the input is malformed (MALFORMED_INPUT).
 
-Add `--format json` for a JSON report instead of text.
+Add `--format json` for a JSON report, or `--format html` for a self-contained HTML page on stdout
+(`npm run -s validate -- samples/route-invalid.json --format html > report.html`).
 
 ## Example
 
@@ -79,15 +80,75 @@ Without `distances`, the report ends with "Not checked: distance, travel time."
 
 Activity indexes are 0-based everywhere; violations refer to them as "activity index N".
 
+## Trip lifecycle check
+
+A second command checks what happens to a trip *after* planning: a log of status changes and completed stops.
+The states and rules are fictional, written for this repository; they model the kind of workflow a transport
+management system enforces (assignment, execution, partial completion, reconciliation, invoicing).
+
+```
+npm run lifecycle -- samples/trips-valid.json         # exit 0
+npm run lifecycle -- samples/trips-invalid.json       # exit 1, 7 violations
+npm run lifecycle -- samples/trips-out-of-order.json  # exit 1, out-of-order + duplicate event
+```
+
+```mermaid
+flowchart LR
+    CREATED --> ASSIGNED --> NOTIFIED --> IN_PROGRESS
+    IN_PROGRESS --> PARTIAL --> RESUMED
+    RESUMED --> PARTIAL
+    IN_PROGRESS --> COMPLETED
+    RESUMED --> COMPLETED
+    COMPLETED --> RECONCILED --> INVOICED
+```
+
+Input: `{ "trips": [{ "id", "vehicle", "stops": [stop ids], "events": [...] }] }`, where an event is
+`{ "id", "at": ISO-8601 UTC, "kind": "status", "status" }` or `{ "id", "at", "kind": "stop_done", "stop" }`.
+
+How events are processed, and why:
+- **In time order.** Devices send events late, so the log order is not the real order. Events are applied by `at`;
+  one that arrives after a later one is reported (`OUT_OF_ORDER_EVENT`) but still applied in its real place.
+- **Event ids are idempotency keys.** A repeated id is reported (`DUPLICATE_EVENT`) and not applied twice, so a
+  retried message cannot complete a stop twice.
+- **An illegal status is not applied.** The trip keeps its previous state, so one bad event doesn't hide the next.
+
+| Rule | Meaning |
+| --- | --- |
+| MALFORMED_INPUT | Unreadable file, unknown state, bad timestamp, missing field (exit 2). |
+| DUPLICATE_EVENT | An event id appears again in the same trip; the repeat is ignored. |
+| OUT_OF_ORDER_EVENT | An event appears in the log after an event with a later timestamp. |
+| ILLEGAL_TRANSITION | A status change not in the diagram, e.g. invoicing before reconciliation, or a first status other than CREATED. |
+| STOP_OUTSIDE_PROGRESS | A stop is marked done while the trip is not IN_PROGRESS or RESUMED. |
+| UNKNOWN_STOP | A stop that is not in the trip's stop list. |
+| STOP_ALREADY_DONE | The same stop is completed again by a different event. |
+| PREMATURE_COMPLETION | COMPLETED while stops are still open (they are listed). |
+| VEHICLE_CONFLICT | One vehicle is busy on two trips at once (busy = from ASSIGNED until COMPLETED). |
+
+Two stops may share a location; that is allowed (repeated locations are normal in multi-drop trips).
+
+## Plan validation
+
+`plan` reads `orders.json`, `vehicles.json`, `locations.json` and `optimizer-output.json` from one directory. It checks pickup and delivery order, running weight and volume, vehicle compatibility and location access, time windows, driver shift duration, depot-to-depot distance and order reconciliation. The input schema, tolerances and 24 rule IDs are defined in [Plan rules](docs/plan-rules.md).
+
+```sh
+npm run build
+npm run plan -- samples/plan/clean
+npm run plan -- samples/plan/flawed
+npm run -s plan -- samples/plan/flawed --format json
+npm run plan -- samples/plan/flawed --format html --out plan-report.html
+```
+
+The fictional clean sample exits 0 with 19 orders assigned, one unassigned and zero errors. The flawed sample exits 1 and exercises every rule. Both produce text, JSON or self-contained HTML reports. HTML goes to stdout when `--out` is omitted. Invalid arguments, malformed input or a report write failure exit 2.
+
 ## Tests
 
 ```
 npm test
 ```
 
-The suite builds with `tsc` and runs the compiled tests with Node's built-in test runner. The last run (2026-12-01) passed 63 of 63 tests.
+The suite builds with `tsc` and runs the compiled tests with Node's built-in test runner. The suite has 141 tests across standalone route plans (63), lifecycle (10), standalone HTML reporting (6) and optimizer plans (62).
 
-CI: `.github/workflows/tests.yml` runs `npm ci`, the tests and both sample exit codes on Node 24 First run 2026-12-01: passed (63 tests).
+CI: `.github/workflows/tests.yml` runs `npm ci`, the tests and the sample exit codes (route plan and lifecycle) on Node 24. The first CI run (2026-12-01) passed with 63 tests; the lifecycle and HTML additions have not run in CI yet.
 
 ## Limitations
 

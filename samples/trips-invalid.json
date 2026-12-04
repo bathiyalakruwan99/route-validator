@@ -1,0 +1,31 @@
+{
+  "trips": [
+    {
+      "id": "T1",
+      "vehicle": "V1",
+      "stops": ["S1", "S2", "S3"],
+      "events": [
+        { "id": "E1", "at": "2026-01-01T09:00:00Z", "kind": "status", "status": "CREATED" },
+        { "id": "E2", "at": "2026-01-01T09:01:00Z", "kind": "status", "status": "ASSIGNED" },
+        { "id": "E3", "at": "2026-01-01T09:02:00Z", "kind": "stop_done", "stop": "S2" },
+        { "id": "E4", "at": "2026-01-01T09:03:00Z", "kind": "status", "status": "NOTIFIED" },
+        { "id": "E5", "at": "2026-01-01T09:04:00Z", "kind": "status", "status": "IN_PROGRESS" },
+        { "id": "E6", "at": "2026-01-01T09:05:00Z", "kind": "stop_done", "stop": "S1" },
+        { "id": "E6", "at": "2026-01-01T09:05:00Z", "kind": "stop_done", "stop": "S2" },
+        { "id": "E7", "at": "2026-01-01T09:06:00Z", "kind": "stop_done", "stop": "S1" },
+        { "id": "E8", "at": "2026-01-01T09:07:00Z", "kind": "stop_done", "stop": "S9" },
+        { "id": "E9", "at": "2026-01-01T09:08:00Z", "kind": "status", "status": "COMPLETED" },
+        { "id": "E10", "at": "2026-01-01T09:09:00Z", "kind": "status", "status": "INVOICED" }
+      ]
+    },
+    {
+      "id": "T2",
+      "vehicle": "V1",
+      "stops": [],
+      "events": [
+        { "id": "E1", "at": "2026-01-01T09:02:00Z", "kind": "status", "status": "CREATED" },
+        { "id": "E2", "at": "2026-01-01T09:03:00Z", "kind": "status", "status": "ASSIGNED" }
+      ]
+    }
+  ]
+}
